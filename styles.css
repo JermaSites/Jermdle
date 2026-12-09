@@ -13,11 +13,8 @@
 
 body {
   font-family: 'Segoe UI';
-
   margin: auto;
-  padding-bottom: 10px;
   text-align: center;
-  overflow: hidden;
 }
 
 button {
@@ -38,7 +35,7 @@ button:hover {
 
 .slider {
     width: 100%;
-    margin: 22px 0;
+    margin: 0px 0px;
     cursor: pointer;
 }
 
@@ -96,7 +93,7 @@ table {
 }
 
 td {
-    height: 44px;
+    height: 35px;
     width: 50%;
 }
 
