@@ -1,28 +1,5 @@
 import { getCookie, setCookie } from "./cookies.js";
-import { videos } from "./videos.js";
-
-//Videos extracted from Jerma Streams Chronological playlist by Stephanie K
-//https://www.youtube.com/playlist?list=PLd4kmFVnghOiWHL8EStIzMXwySWm-7K1f
-
-//Extract videos (to play at random depending on the date)
-//https://gist.github.com/milankragujevic/cf0e503407104b1e444efa18f4108ce1
-/*var els = document.getElementsByClassName('yt-simple-endpoint style-scope ytd-playlist-video-renderer');
-var show="[";
-for(i = 0;i<els.length;i++){
-    var el = els[i];
-    show += "'" + (el.href.split('?v=')[1].split('&list')[0] + "', ");
-}
-console.log(show);*/
-
-//Extract titles (to skip videos which contain dates in the title)
-/*var els = document.getElementsByClassName('yt-simple-endpoint style-scope ytd-playlist-video-renderer');
-var show="[";
-for(i = 0;i<els.length;i++){
-    var el = els[i];
-    show += '"' + el.title.replaceAll("Jerma Streams - ", "").replaceAll("'", "").replaceAll('"', "") + '", ';
-}
-show + "];"
-console.log(show);*/
+import { loadVideos } from "./videos.js";
 
 if (Boolean(getCookie('jermdleCookies'))) {
 
@@ -53,6 +30,15 @@ let guessYear = minDate.getFullYear();
 let guessCount = 0;
 const msSinceStart = currentDate.getTime(); //ms
 const daysSinceStart = Math.floor(msSinceStart / 86400000);
+
+let videos;
+try {
+    videos = await loadVideos();
+}
+catch (error) {
+    document.getElementById("ytTitle").textContent = "Couldn't load the stream database, try refreshing the page.";
+    throw error;
+}
 
 //Generate random number from seed so the order is deterministic yet not chronological.
 let videoIndex = Math.abs(new SeededRandom(daysSinceStart).nextInt()) % videos.length;
@@ -91,6 +77,8 @@ const overlay = document.getElementById('overlay');
 slider.max = monthDiff(currentDate, minDate);
 slider.value = Math.floor(slider.max / 2);
 setGuess(Number(slider.value));
+slider.disabled = false;
+submit.disabled = false;
 
 slider.addEventListener('input', function () {
     setGuess(Number(slider.value));
